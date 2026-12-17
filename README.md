@@ -1,16 +1,29 @@
-## Hi there 👋
+# Ciclo Adictos – catálogo de bicicletas
 
-<!--
-**cicloadictos/CicloAdictos** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+## Publicar por primera vez
+1. En github.com crea un repositorio **público** llamado exactamente `cicloadictos.github.io`, con la cuenta `cicloadictos`.
+2. En **Settings → Pages → Source** elige **GitHub Actions**.
+3. **Add file → Upload files**: arrastra todo el contenido de esta carpeta (no la carpeta) y da **Commit changes**.
+4. Revisa que exista `.github/workflows/publicar.yml`. La carpeta `.github` está oculta en Mac (⌘ + Shift + . para verla). Si no se subió: **Add file → Create new file**, escribe esa ruta como nombre y pega el contenido.
+5. En la pestaña **Actions**, al ver la palomita verde, el sitio está en `https://cicloadictos.github.io`.
 
-Here are some ideas to get you started:
+## Agregar o cambiar una bicicleta
+1. En `bicicletas.xlsx` agrega una fila (descarga, edita, vuelve a subir con el mismo nombre).
+2. Sube las fotos a `fotos/<id>/`, con el mismo `id` del Excel. En GitHub web: crea en tu computadora una carpeta con ese nombre y arrástrala dentro de `fotos/`.
+3. Nombra las fotos `1.jpg`, `2.jpg`, `3.jpg`… La `1` es la portada.
+4. **Commit changes**. El sitio se actualiza solo en unos minutos.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+Fotos: JPG, PNG, WEBP o HEIC, menos de 25 MB cada una. Se reducen automáticamente.
+
+## Logo y portada
+Sube `logo.png` y `portada.jpg` a la carpeta `assets/`.
+
+## Si algo no aparece
+En **Actions**, abre la última ejecución: el resumen lista avisos (fila sin fotos, talla mal escrita, etc.).
+Si sale una ✗ roja, el sitio anterior sigue publicado.
+
+## Borrar los ejemplos
+Borra las 4 filas `ejemplo-…` del Excel y sus carpetas en `fotos/`.
+
+## Ver el sitio en tu computadora (opcional)
+`pip install openpyxl pillow pillow-heif`, luego `python build.py` y abre `_site/index.html`.

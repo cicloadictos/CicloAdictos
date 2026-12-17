@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciclo Adictos · Tienda de bicicletas en la CDMX</title>
+<link rel="stylesheet" href="estilos.css">
+<script>try{var t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.tema=t||(matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro')</script>
+</head>
+<body>
+<header class="cabecera">
+  <a class="logo" id="logo" href="index.html">Ciclo Adictos</a>
+  <button id="tema" class="boton" type="button"></button>
+</header>
+<div class="banda">Tienda de bicicletas en la CDMX</div>
+<div class="portada" id="portada"></div>
+<main class="catalogo">
+  <button class="boton solo-movil" id="abrir" type="button" aria-expanded="false">Filtros</button>
+  <aside class="filtros" id="filtros">
+    <fieldset><legend>Uso</legend><div id="f-uso" class="chips"></div></fieldset>
+    <fieldset><legend>Talla</legend><div id="f-talla" class="chips"></div></fieldset>
+    <fieldset><legend>Precio (MXN)</legend>
+      <div class="rango"><div class="pista"><span id="tramo"></span></div>
+        <input type="range" id="min" min="0" max="150000" step="500" value="0" aria-label="Precio mínimo">
+        <input type="range" id="max" min="0" max="150000" step="500" value="150000" aria-label="Precio máximo">
+      </div>
+      <output id="precios"></output>
+    </fieldset>
+    <button class="boton" id="limpiar" type="button">Limpiar filtros</button>
+  </aside>
+  <section>
+    <p id="cuenta" aria-live="polite"></p>
+    <div class="rejilla" id="rejilla"></div>
+  </section>
+</main>
+<script src="datos.js"></script>
+<script src="comun.js"></script>
+<script src="catalogo.js"></script>
+</body>
+</html>

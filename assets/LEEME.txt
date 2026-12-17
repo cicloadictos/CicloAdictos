@@ -1,0 +1,4 @@
+Sube aquí:
+- logo.png (o .jpg / .svg): el logotipo de Ciclo Adictos
+- portada.jpg: la foto principal (horizontal)
+- logo-oscuro.png (opcional): versión del logo para el tema oscuro
