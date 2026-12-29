@@ -7,13 +7,18 @@
 4. Revisa que exista `.github/workflows/publicar.yml`. La carpeta `.github` está oculta en Mac (⌘ + Shift + . para verla). Si no se subió: **Add file → Create new file**, escribe esa ruta como nombre y pega el contenido.
 5. En la pestaña **Actions**, al ver la palomita verde, el sitio está en `https://cicloadictos.github.io`.
 
-## Agregar o cambiar una bicicleta
-1. En `bicicletas.xlsx` agrega una fila (descarga, edita, vuelve a subir con el mismo nombre).
-2. Sube las fotos a `fotos/<id>/`, con el mismo `id` del Excel. En GitHub web: crea en tu computadora una carpeta con ese nombre y arrástrala dentro de `fotos/`.
-3. Nombra las fotos `1.jpg`, `2.jpg`, `3.jpg`… La `1` es la portada.
-4. **Commit changes**. El sitio se actualiza solo en unos minutos.
+## Agregar o cambiar una bici
+1. En tu hoja de Google agrega una fila o edita una existente. Los datos se leen solos cada 30 minutos (o al instante en **Actions → Publicar sitio → Run workflow**).
+2. Sube las fotos a `fotos/<id>/`, con el mismo `id` de la hoja: en GitHub, **Add file → Upload files** dentro de `fotos`, y arrastra la carpeta.
+3. Nombra las fotos `1.jpg`, `2.jpg`, `3.jpg`… La `1` es la que sale en el catálogo.
 
 Fotos: JPG, PNG, WEBP o HEIC, menos de 25 MB cada una. Se reducen automáticamente.
+
+## Conectar la hoja de Google (una sola vez)
+1. Sube `bicicletas.xlsx` a Google Drive y ábrelo con Google Sheets.
+2. **Archivo → Compartir → Publicar en la web**. Elige la pestaña **Bicicletas** y el formato **Valores separados por comas (.csv)**, y da **Publicar**.
+3. Copia el enlace y pégalo en `hoja.txt`.
+Si `hoja.txt` está vacío, el sitio usa `bicicletas.xlsx`.
 
 ## Logos y portada (carpeta `assets/`)
 - `logo.png` y `logo-oscuro.png`: logo del encabezado, para tema claro y oscuro.

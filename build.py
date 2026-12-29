@@ -1,5 +1,5 @@
 """Genera el sitio en _site/ a partir de bicicletas.xlsx, contacto.txt, fotos/ y assets/."""
-import base64, html, io, json, os, re, shutil, sys, unicodedata
+import base64, csv, html, io, json, os, re, shutil, sys, unicodedata, urllib.request
 from pathlib import Path
 from urllib.parse import quote
 from openpyxl import load_workbook
@@ -105,6 +105,24 @@ def buscar_asset(nombre, maximo=1800):
 # Textos del carrusel de portada: el 1.º va con assets/portada-1, etc.
 TEXTOS_PORTADA = ["Buscamos por ti las mejores bicis", "100% de confianza", "El mejor servicio"]
 
+def leer_filas():
+    """Filas de la hoja de Google (si hoja.txt trae su enlace) o, si no, de bicicletas.xlsx."""
+    p, url = RAIZ / "hoja.txt", ""
+    for linea in p.read_text(encoding="utf-8-sig").splitlines() if p.exists() else []:
+        if linea.strip() and not linea.lstrip().startswith("#"):
+            url = linea.strip()
+            break
+    if not url:
+        wb = load_workbook(RAIZ / "bicicletas.xlsx", data_only=True)
+        return wb["Bicicletas"].iter_rows(values_only=True) if "Bicicletas" in wb.sheetnames else wb.worksheets[0].iter_rows(values_only=True)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            texto = r.read().decode("utf-8-sig")
+    except Exception as e:
+        sys.exit(f"ERROR: no se pudo leer la hoja de Google ({e}). Revisa el enlace de hoja.txt y que esté publicada en la web.")
+    return ([c.strip() for c in fila] for fila in csv.reader(io.StringIO(texto)))
+
 def url_sitio():
     """Dirección pública, para que la miniatura funcione al compartir el enlace."""
     dueno, _, repo = os.environ.get("GITHUB_REPOSITORY", "").lower().partition("/")
@@ -174,14 +192,12 @@ def main():
             shutil.copy(p, OUT)
     marca = cargar_marca()
 
-    wb = load_workbook(RAIZ / "bicicletas.xlsx", data_only=True)
-    hoja = wb["Bicicletas"] if "Bicicletas" in wb.sheetnames else wb.worksheets[0]
-    filas = hoja.iter_rows(values_only=True)
+    filas = leer_filas()
     encabezados = [str(h).strip() if h else "" for h in next(filas)]
     claves = [norm(h) for h in encabezados]
     faltan = {"nombre", "modelo", "uso", "tallas", "precio"} - set(claves)
     if faltan:
-        sys.exit(f"ERROR: al Excel le faltan las columnas: {', '.join(sorted(faltan))}")
+        sys.exit(f"ERROR: a la hoja le faltan las columnas: {', '.join(sorted(faltan))}")
 
     carpetas = {}
     if (RAIZ / "fotos").exists():
