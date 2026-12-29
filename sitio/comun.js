@@ -10,7 +10,7 @@ const pesos = n => new Intl.NumberFormat('es-MX', {style:'currency', currency:'M
 
 function pintarTema() {
   const oscuro = document.documentElement.dataset.tema === 'oscuro';
-  $('tema').textContent = oscuro ? '☀' : '☾';
+  $('tema').textContent = oscuro ? '☀ Claro' : '☾ Oscuro';
   $('tema').setAttribute('aria-label', oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
   if (D.logo) {
     const img = el('img');
