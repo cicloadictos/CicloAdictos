@@ -10,7 +10,8 @@ const pesos = n => new Intl.NumberFormat('es-MX', {style:'currency', currency:'M
 
 function pintarTema() {
   const oscuro = document.documentElement.dataset.tema === 'oscuro';
-  $('tema').textContent = oscuro ? '☀ Claro' : '☾ Oscuro';
+  $('tema').textContent = oscuro ? '☀' : '☾';
+  $('tema').setAttribute('aria-label', oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
   if (D.logo) {
     const img = el('img');
     img.alt = 'Ciclo Adictos';
@@ -26,6 +27,19 @@ $('tema').onclick = () => {
   pintarTema();
 };
 pintarTema();
+
+/* Menú lateral */
+const menu = $('menu');
+$('abrir-menu').onclick = () => menu.showModal();
+$('cerrar-menu').onclick = () => menu.close();
+menu.onclick = e => { if (e.target === menu || e.target.closest('a')) menu.close(); };
+const aqui = location.pathname.split('/').pop() || 'index.html';
+menu.querySelectorAll('a').forEach(a => {
+  if (a.getAttribute('href') === aqui) {
+    a.setAttribute('aria-current', 'page');
+    const grupo = a.closest('details'); if (grupo) grupo.open = true;
+  }
+});
 
 /* Carrusel deslizable, con flechas y puntos */
 function carrusel(fotos, alt, enlace) {

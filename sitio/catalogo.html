@@ -1,0 +1,21 @@
+{{INICIO}}
+<main class="catalogo" id="bicis">
+  <button class="boton solo-movil" id="abrir" type="button" aria-expanded="false">Filtros</button>
+  <aside class="filtros" id="filtros">
+    <fieldset><legend>Uso</legend><div id="f-uso" class="chips"></div></fieldset>
+    <fieldset><legend>Talla</legend><div id="f-talla" class="chips"></div></fieldset>
+    <fieldset><legend>Precio (MXN)</legend>
+      <div class="rango"><div class="pista"><span id="tramo"></span></div>
+        <input type="range" id="min" min="0" max="150000" step="500" value="0" aria-label="Precio mínimo">
+        <input type="range" id="max" min="0" max="150000" step="500" value="150000" aria-label="Precio máximo">
+      </div>
+      <output id="precios"></output>
+    </fieldset>
+    <button class="boton" id="limpiar" type="button">Limpiar filtros</button>
+  </aside>
+  <section>
+    <p id="cuenta" aria-live="polite"></p>
+    <div class="rejilla" id="rejilla"></div>
+  </section>
+</main>
+<script src="catalogo.js"></script>

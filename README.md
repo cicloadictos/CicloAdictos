@@ -15,8 +15,16 @@
 
 Fotos: JPG, PNG, WEBP o HEIC, menos de 25 MB cada una. Se reducen automáticamente.
 
-## Logo y portada
-Sube `logo.png` y `portada.jpg` a la carpeta `assets/`.
+## Logos y portada (carpeta `assets/`)
+- `logo.png` y `logo-oscuro.png`: logo del encabezado, para tema claro y oscuro.
+- `logo-redondo.png`: miniatura del sitio, página de filosofía y marca de agua.
+- `portada-1.jpg`, `portada-2.jpg`, `portada-3.jpg`: carrusel. Sus textos están en `build.py`, en `TEXTOS_PORTADA`.
+
+La marca de agua se pone sola en las fotos de las bicis; sube tus fotos sin marca.
+
+## Contacto y filosofía
+- Correo, teléfono, WhatsApp, dirección y horario: edita `contacto.txt`. El mapa usa la dirección.
+- Texto de filosofía: `sitio/filosofia.html`.
 
 ## Si algo no aparece
 En **Actions**, abre la última ejecución: el resumen lista avisos (fila sin fotos, talla mal escrita, etc.).

@@ -1,5 +1,7 @@
 const bici = D.bicis.find(b => b.id === new URLSearchParams(location.search).get('id'));
-const volver = el('a', 'volver', '← Todas las bicicletas'); volver.href = 'index.html';
+const volver = el('a', 'volver', '← Volver a las bicicletas');
+const antes = document.referrer; // conserva la página y los filtros de donde vienes
+volver.href = antes.startsWith(location.origin) && !/\/(bici|filosofia|contacto)\.html/.test(antes) ? antes : 'index.html#bicis';
 $('ficha').append(volver);
 if (!bici) $('ficha').append(el('p', '', 'Esta bicicleta ya no está disponible.'));
 else {

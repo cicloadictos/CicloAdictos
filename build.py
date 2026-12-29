@@ -1,5 +1,5 @@
-"""Genera el sitio en _site/ a partir de bicicletas.xlsx, fotos/ y assets/."""
-import json, os, re, shutil, sys, unicodedata
+"""Genera el sitio en _site/ a partir de bicicletas.xlsx, contacto.txt, fotos/ y assets/."""
+import base64, html, io, json, os, re, shutil, sys, unicodedata
 from pathlib import Path
 from urllib.parse import quote
 from openpyxl import load_workbook
@@ -18,6 +18,18 @@ TALLAS = ["XS", "S", "M", "L", "XL"]
 USOS = {"gravel": "Gravel", "ruta": "Ruta", "urbana": "Urbana", "urbano": "Urbana",
         "mtb": "MTB", "montana": "MTB"}
 avisos = []
+
+# Páginas dedicadas por tipo de bicicleta: archivo, título, frase
+TIPOS = {
+    "Gravel": ("gravel", "Bicicletas gravel", "Asfalto, terracería y todo lo que hay en medio."),
+    "Ruta": ("ruta", "Bicicletas de ruta", "Ligeras y rápidas, para sumar kilómetros en carretera."),
+    "Urbana": ("urbana", "Bicicletas urbanas", "Cómodas y prácticas para moverte todos los días."),
+    "MTB": ("mtb", "Bicicletas de montaña", "Para subir, bajar y perderte en los senderos."),
+}
+
+# Marca de agua (assets/logo-redondo.png) en las fotos de las bicis, abajo a la izquierda
+MARCA_TAMANO = 0.15    # proporción del lado menor de la foto
+MARCA_OPACIDAD = 0.85
 
 def norm(t):
     t = unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode()
@@ -38,31 +50,129 @@ def leer_precio(v):
     except ValueError:
         return None
 
-def copiar_imagen(origen, destino_sin_ext):
-    """Copia una foto reducida (máx. 1800 px) y sin metadatos. Devuelve la ruta web."""
+def cargar_marca():
+    p = RAIZ / "assets" / "logo-redondo.png"
+    if not p.exists():
+        avisos.append("Falta assets/logo-redondo.png: las fotos salen sin marca de agua.")
+        return None
+    m = Image.open(p).convert("RGBA")
+    m.putalpha(m.getchannel("A").point(lambda v: round(v * MARCA_OPACIDAD)))
+    return m
+
+def marcar(img, marca):
+    lado = max(1, round(min(img.size) * MARCA_TAMANO))
+    margen = round(min(img.size) * 0.03)
+    sello = marca.resize((lado, lado), Image.LANCZOS)
+    img.paste(sello, (margen, img.height - lado - margen), sello)
+
+def marcar_svg(texto, marca):
+    vb = re.search(r'viewBox="([^"]+)"', texto)
+    if not vb:
+        return texto
+    x, y, w, h = map(float, re.split(r"[\s,]+", vb[1].strip()))
+    lado, margen = min(w, h) * MARCA_TAMANO, min(w, h) * 0.03
+    b = io.BytesIO()
+    marca.resize((240, 240), Image.LANCZOS).save(b, "PNG")
+    img = (f'<image x="{x + margen}" y="{y + h - lado - margen}" width="{lado}" height="{lado}" '
+           f'href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}"/>')
+    return texto.replace("</svg>", img + "</svg>")
+
+def copiar_imagen(origen, destino_sin_ext, maximo=1800, marca=None):
+    """Copia una foto reducida, sin metadatos y con marca de agua opcional. Devuelve la ruta web."""
     destino_sin_ext.parent.mkdir(parents=True, exist_ok=True)
     if origen.suffix.lower() == ".svg":
         destino = destino_sin_ext.with_suffix(".svg")
-        shutil.copy(origen, destino)
+        texto = origen.read_text(encoding="utf-8")
+        destino.write_text(marcar_svg(texto, marca) if marca else texto, encoding="utf-8")
     else:
         img = ImageOps.exif_transpose(Image.open(origen))
         alfa = img.mode in ("RGBA", "LA", "P")
         img = img.convert("RGBA" if alfa else "RGB")
-        img.thumbnail((1800, 1800))
+        img.thumbnail((maximo, maximo))
+        if marca:
+            marcar(img, marca)
         destino = destino_sin_ext.with_suffix(".png" if alfa else ".jpg")
         img.save(destino, quality=85)
     return quote(destino.relative_to(OUT).as_posix())
 
-def buscar_asset(nombre):
+def buscar_asset(nombre, maximo=1800):
     carpeta = RAIZ / "assets"
     for p in sorted(carpeta.iterdir()) if carpeta.exists() else []:
         if p.stem.lower() == nombre and p.suffix.lower() in FOTOS_EXT:
-            return copiar_imagen(p, OUT / "img" / nombre)
+            return copiar_imagen(p, OUT / "img" / nombre, maximo)
     return None
+
+# Textos del carrusel de portada: el 1.º va con assets/portada-1, etc.
+TEXTOS_PORTADA = ["Buscamos por ti las mejores bicis", "100% de confianza", "El mejor servicio"]
+
+def url_sitio():
+    """Dirección pública, para que la miniatura funcione al compartir el enlace."""
+    dueno, _, repo = os.environ.get("GITHUB_REPOSITORY", "").lower().partition("/")
+    if not repo:
+        return ""
+    base = f"https://{dueno}.github.io/"
+    return base if repo == f"{dueno}.github.io" else base + os.environ["GITHUB_REPOSITORY"].split("/")[1] + "/"
+
+def leer_contacto():
+    datos, p = {}, RAIZ / "contacto.txt"
+    for linea in p.read_text(encoding="utf-8-sig").splitlines() if p.exists() else []:
+        clave, sep, valor = linea.partition(":")
+        if sep and not linea.lstrip().startswith("#") and valor.strip():
+            datos[norm(clave)] = valor.strip()
+    for c in ("correo", "telefono", "direccion"):
+        if c not in datos:
+            avisos.append(f"contacto.txt: falta '{c}', se muestra 'Próximamente'.")
+    return datos
+
+def html_contacto():
+    c = leer_contacto()
+    e = lambda v: html.escape(v, quote=True)
+    pronto = '<span class="pronto">Próximamente</span>'
+    def telefono(v, prefijo):
+        d = re.sub(r"\D", "", v)
+        d = "52" + d if len(d) == 10 else d
+        return f'<a href="{prefijo}{d}">{e(v)}</a>'
+    filas = [("Correo", f'<a href="mailto:{e(c["correo"])}">{e(c["correo"])}</a>' if "correo" in c else pronto),
+             ("Teléfono", telefono(c["telefono"], "tel:+") if "telefono" in c else pronto)]
+    if "whatsapp" in c:
+        filas.append(("WhatsApp", telefono(c["whatsapp"], "https://wa.me/")))
+    filas.append(("Dirección", e(c["direccion"]) if "direccion" in c else pronto))
+    if "horario" in c:
+        filas.append(("Horario", e(c["horario"])))
+    lista = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in filas)
+    q = quote(c.get("direccion", "Ciudad de México"))
+    mapa = f'<iframe class="mapa" title="Mapa" loading="lazy" src="https://www.google.com/maps?q={q}&amp;output=embed"></iframe>'
+    if "direccion" in c:
+        mapa += f'<p><a class="enlace" href="https://www.google.com/maps/search/?api=1&amp;query={q}">Abrir en Google Maps</a></p>'
+    return lista, mapa
+
+def paginas():
+    leer = lambda n: (RAIZ / "sitio" / n).read_text(encoding="utf-8")
+    base, url = leer("base.html"), url_sitio()
+    def escribir(archivo, titulo, contenido, uso=""):
+        t = base
+        for k, v in {"TITULO": titulo, "USO": uso, "URL": url, "CONTENIDO": contenido}.items():
+            t = t.replace("{{" + k + "}}", v)
+        (OUT / archivo).write_text(t, encoding="utf-8")
+    cat = leer("catalogo.html")
+    escribir("index.html", "Ciclo Adictos · Tienda de bicicletas en la CDMX",
+             cat.replace("{{INICIO}}", '<div class="portada" id="portada"></div>'))
+    for uso, (archivo, titulo, frase) in TIPOS.items():
+        inicio = f'<div class="titulo"><h1>{titulo}</h1><p>{frase}</p></div>'
+        escribir(archivo + ".html", f"{titulo} · Ciclo Adictos", cat.replace("{{INICIO}}", inicio), uso)
+    escribir("bici.html", "Bicicleta · Ciclo Adictos", leer("bici.html"))
+    escribir("filosofia.html", "Nuestra filosofía · Ciclo Adictos", leer("filosofia.html"))
+    lista, mapa = html_contacto()
+    escribir("contacto.html", "Contacto · Ciclo Adictos",
+             leer("contacto.html").replace("{{DATOS}}", lista).replace("{{MAPA}}", mapa))
 
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(RAIZ / "sitio", OUT)
+    OUT.mkdir()
+    for p in (RAIZ / "sitio").iterdir():
+        if p.suffix != ".html":
+            shutil.copy(p, OUT)
+    marca = cargar_marca()
 
     wb = load_workbook(RAIZ / "bicicletas.xlsx", data_only=True)
     hoja = wb["Bicicletas"] if "Bicicletas" in wb.sheetnames else wb.worksheets[0]
@@ -113,7 +223,7 @@ def main():
             archivos = sorted((p for p in carpeta.iterdir() if p.suffix.lower() in FOTOS_EXT), key=orden_natural)
             for i, p in enumerate(archivos, 1):
                 try:
-                    fotos.append(copiar_imagen(p, OUT / "img" / bid / str(i)))
+                    fotos.append(copiar_imagen(p, OUT / "img" / bid / str(i), marca=marca))
                 except Exception as e:
                     avisos.append(f"Foto dañada o no compatible: {p.name} ({e})")
         if not fotos:
@@ -125,8 +235,22 @@ def main():
                       "usos": usos, "tallas": [t for t in TALLAS if t in escritas], "precio": precio,
                       "descripcion": str(d.get("descripcion", "")), "specs": specs, "fotos": fotos})
 
+    if marca:
+        redondo = Image.open(RAIZ / "assets" / "logo-redondo.png").convert("RGBA")
+        (OUT / "img").mkdir(exist_ok=True)
+        redondo.resize((600, 600), Image.LANCZOS).save(OUT / "img" / "logo-redondo.png")
+        redondo.resize((64, 64), Image.LANCZOS).save(OUT / "img" / "favicon.png")
+        for nombre, lado in (("icono", 180), ("compartir", 600)):  # fondo blanco: iPhone y WhatsApp
+            fondo = Image.new("RGB", (lado, lado), "white")
+            r = redondo.resize((round(lado * .9),) * 2, Image.LANCZOS)
+            fondo.paste(r, (round(lado * .05),) * 2, r)
+            fondo.save(OUT / "img" / f"{nombre}.png")
+    paginas()
+
     datos = {"logo": buscar_asset("logo"), "logoOscuro": buscar_asset("logo-oscuro"),
-             "portada": buscar_asset("portada"), "bicis": bicis}
+             "portadas": [{"src": src, "texto": t} for i, t in enumerate(TEXTOS_PORTADA, 1)
+                         if (src := buscar_asset(f"portada-{i}", 2400))],
+             "bicis": bicis}
     (OUT / "datos.js").write_text("window.DATOS = " + json.dumps(datos, ensure_ascii=False) + ";\n", encoding="utf-8")
 
     resumen = [f"## Sitio generado: {len(bicis)} bicicletas"] + [f"- ⚠️ {a}" for a in avisos]

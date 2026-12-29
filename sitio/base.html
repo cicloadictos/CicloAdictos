@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}}</title>
+<meta name="description" content="Bicicletas gravel, de ruta, urbanas y de montaña en la CDMX. Calidad para todos los bolsillos.">
+<meta property="og:title" content="{{TITULO}}">
+<meta property="og:image" content="{{URL}}img/compartir.png">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icono.png">
+<link rel="stylesheet" href="estilos.css">
+<script>try{var t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.tema=t||(matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro')</script>
+</head>
+<body data-uso="{{USO}}">
+<header class="cabecera">
+  <button id="abrir-menu" class="icono" type="button" aria-label="Abrir menú"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <a class="logo" id="logo" href="index.html">Ciclo Adictos</a>
+  <button id="tema" class="icono" type="button"></button>
+</header>
+<dialog id="menu" class="menu" aria-label="Menú">
+  <button id="cerrar-menu" class="icono" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <nav>
+    <details>
+      <summary>Compra bicis</summary>
+      <a href="index.html#bicis">Todas</a>
+      <a href="gravel.html">Gravel</a>
+      <a href="ruta.html">Ruta</a>
+      <a href="urbana.html">Urbana</a>
+      <a href="mtb.html">MTB</a>
+    </details>
+    <a href="filosofia.html">Nuestra filosofía</a>
+    <a href="contacto.html">Contacto</a>
+  </nav>
+</dialog>
+<div class="banda">Tienda de bicicletas en la CDMX</div>
+<script src="datos.js"></script>
+<script src="comun.js"></script>
+{{CONTENIDO}}
+</body>
+</html>
