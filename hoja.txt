@@ -1,4 +1,4 @@
 # Enlace CSV de tu hoja de Google (Archivo → Compartir → Publicar en la web → CSV).
 # Pega el enlace en la línea de abajo, sin comillas.
 # Si la dejas vacía, el sitio usa bicicletas.xlsx.
-
+https://docs.google.com/spreadsheets/d/e/2PACX-1vQINvFnU2MsYXTGhyoA89S5KUY97S7Q1E2mNbTyl5tIb9OEBklADAFd7cWhE-IR7YDa7qkc2GkVuM-y/pub?gid=1438213&single=true&output=csv
